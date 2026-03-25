@@ -1,23 +1,3 @@
-#!/usr/bin/env python3
-"""
-download_replica.py
-====================
-Downloads and prepares the Replica Dataset ``room_0`` scene for Nerfstudio.
-
-Usage
------
-    python scripts/download_replica.py \
-        --output_dir data/raw/replica \
-        --scene room_0
-
-Output
-------
-    data/raw/replica/room_0/
-        images/              ← RGB frames (PNG)
-        depth/               ← depth maps (optional)
-        transforms.json      ← Nerfstudio-compatible camera file
-"""
-
 from __future__ import annotations
 
 import argparse
