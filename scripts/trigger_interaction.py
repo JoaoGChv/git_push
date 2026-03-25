@@ -1,24 +1,3 @@
-#!/usr/bin/env python3
-"""
-scripts/trigger_interaction.py
-================================
-CLI tool to trigger interactions on the Digital Twin via TwinBridge.
-
-Examples
---------
-    # Move chair_01 by +0.1 m on X axis:
-    python scripts/trigger_interaction.py --move chair_01 --offset 0.1,0,0
-
-    # Query current state of chair_01:
-    python scripts/trigger_interaction.py --query chair_01
-
-    # List all registered objects:
-    python scripts/trigger_interaction.py --list
-
-    # Step the physics simulation N times:
-    python scripts/trigger_interaction.py --step 10
-"""
-
 from __future__ import annotations
 
 import argparse
