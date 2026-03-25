@@ -1,13 +1,3 @@
-"""
-tests/test_extended.py
-=======================
-Extended tests for:
-  - ConfigLoader (YAML singleton)
-  - MeshExporter (pipeline steps)
-  - MetricsCollector (adequacy scoring)
-  - ReportGenerator (HTML builder)
-"""
-
 from __future__ import annotations
 
 import json
