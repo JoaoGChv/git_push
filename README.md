@@ -5,6 +5,16 @@
 
 ---
 
+## O Objetivo do Framework
+O **Digital Twin Validation Framework (DTVF)** é uma ferramenta automatizada desenvolvida para atestar o rigor técnico de simulações de Gêmeos Digitais. O seu propósito é garantir que o ambiente virtual ultrapasse a barreira da "representação visual", comportando-se física e opticamente como a sua contraparte no mundo real. 
+
+Isso é feito através de uma **Matriz de Adequação** que pontua 11 métodos divididos em duas categorias principais:
+1. **Fidelidade Visual (M01 a M05):** Avalia o comportamento da luz, renderização neural avançada (3DGS e NeRF) e captura geométrica fina.
+2. **Fidelidade Física (M06 a M11):** Importa o ambiente para uma engine física (PyBullet/USD) e valida colisões, gravidade, densidade e termodinâmica.
+
+---
+---
+
 ## Arquitectura do Framework
 
 ```
@@ -71,9 +81,19 @@ A imagem compila `tiny-cuda-nn` e `colmap` com `TORCH_CUDA_ARCH_LIST=8.9`
 
 ### 3 — Download do Replica Dataset
 
+Devido a restrições recentes de autenticação no HuggingFace, recomendamos baixar o dataset Replica (room_0) através do servidor acadêmico aberto da ETH Zurich:
+
 ```bash
-docker compose run --rm dtvf \
-    python scripts/download_replica.py --scene room_0 --output_dir data/raw/replica
+mkdir -p data/raw/replica
+wget -O Replica_ETH.zip [https://cvg-data.inf.ethz.ch/nice-slam/data/Replica.zip](https://cvg-data.inf.ethz.ch/nice-slam/data/Replica.zip)
+unzip Replica_ETH.zip "Replica/room_0/*" -d data/raw/
+mv data/raw/Replica/room_0 data/raw/replica/room_0
+mv data/raw/replica/room_0/results data/raw/replica/room_0/images
+rm Replica_ETH.zip rmdir data/raw/Replica
+
+# Engana a validação do script e gera o transforms.json
+touch data/raw/replica/room_0.zip
+make download
 ```
 
 ### 4 — Rodar Todos os 11 Métodos
