@@ -1,0 +1,104 @@
+# =============================================================================
+# DTVF Framework — docker-compose.yaml
+# =============================================================================
+
+# ── Shared GPU resource reservation ──────────────────────────────────────────
+x-gpu-resources: &gpu-resources
+  resources:
+    reservations:
+      devices:
+        - driver: nvidia
+          count: all
+          capabilities: [gpu, compute, utility, graphics]
+
+services:
+
+  # ── Main DTVF worker ───────────────────────────────────────────────────────
+  dtvf:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        TORCH_CUDA_ARCH_LIST: "8.9"
+    image: dtvf:latest
+    container_name: dtvf_main
+    runtime: nvidia
+    deploy:
+      <<: *gpu-resources
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - CUDA_DEVICE_ORDER=PCI_BUS_ID
+      - DISPLAY=${DISPLAY:-:0}
+    volumes:
+      - ./src:/workspace/src
+      - ./configs:/workspace/configs
+      - ./scripts:/workspace/scripts
+      - ./data:/workspace/data
+      # Allow GUI via X11 (optional)
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # Persist pip cache between rebuilds
+      - pip_cache:/root/.cache/pip
+    ipc: host
+    stdin_open: true
+    tty: true
+    command: bash
+    networks:
+      - dtvf_net
+
+  # ── Nerfstudio viewer (port 7007) ──────────────────────────────────────────
+  nerfstudio_viewer:
+    image: dtvf:latest
+    container_name: dtvf_viewer
+    runtime: nvidia
+    deploy:
+      <<: *gpu-resources
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+    ports:
+      - "7007:7007"    # Nerfstudio viewer WebSocket
+      - "7008:7008"    # Nerfstudio REST API
+    volumes:
+      - ./src:/workspace/src
+      - ./data:/workspace/data
+      - ./configs:/workspace/configs
+    command: >
+      ns-viewer
+        --load-config /workspace/data/processed/splatfacto/config.yml
+        --viewer.websocket-port 7007
+    depends_on:
+      - dtvf
+    networks:
+      - dtvf_net
+    profiles:
+      - viewer   # Start only with: docker compose --profile viewer up
+
+  # ── PyBullet physics debug server ─────────────────────────────────────────
+  physics_server:
+    image: dtvf:latest
+    container_name: dtvf_physics
+    runtime: nvidia
+    deploy:
+      <<: *gpu-resources
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+    ports:
+      - "6006:6006"   # PyBullet GUI TCP port
+    volumes:
+      - ./src:/workspace/src
+      - ./data:/workspace/data
+    command: python /workspace/src/physics/physics_server.py --port 6006
+    networks:
+      - dtvf_net
+    profiles:
+      - physics
+
+# ── Named volumes ─────────────────────────────────────────────────────────────
+volumes:
+  pip_cache:
+
+# ── Networks ──────────────────────────────────────────────────────────────────
+networks:
+  dtvf_net:
+    driver: bridge

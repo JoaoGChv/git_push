@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+data/raw/
+data/processed/
+*.ckpt
+*.pth
+*.pt
+*.ply
+.env

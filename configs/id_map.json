@@ -1,0 +1,26 @@
+[
+  {
+    "object_id": "chair_01",
+    "physics_body_id": 1,
+    "sensor_ids": ["imu_01", "force_01"],
+    "description": "Cadeira central da sala room_0"
+  },
+  {
+    "object_id": "table_01",
+    "physics_body_id": 2,
+    "sensor_ids": ["weight_01"],
+    "description": "Mesa de escritório"
+  },
+  {
+    "object_id": "door_01",
+    "physics_body_id": 3,
+    "sensor_ids": ["hinge_01"],
+    "description": "Porta de entrada"
+  },
+  {
+    "object_id": "floor_01",
+    "physics_body_id": 0,
+    "sensor_ids": [],
+    "description": "Plano de chão (piso de concreto)"
+  }
+]

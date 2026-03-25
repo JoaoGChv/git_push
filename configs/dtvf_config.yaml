@@ -1,0 +1,91 @@
+# configs/dtvf_config.yaml
+# ============================================================
+# DTVF Framework — Master Configuration
+# ============================================================
+
+# ── Project ──────────────────────────────────────────────────
+project:
+  name: dtvf
+  version: "0.1.0"
+  scene: room_0
+  dataset: replica
+
+# ── Data paths ───────────────────────────────────────────────
+paths:
+  raw_data:        data/raw/replica/room_0
+  processed_data:  data/processed
+  checkpoints:     data/processed/checkpoints
+
+# ── Infrastructure ────────────────────────────────────────────
+infrastructure:
+  cuda_arch: "8.9"           # sm_89 = Ada Lovelace / RTX 4090
+  torch_cuda_arch_list: "8.9"
+  physics_server_host: localhost
+  physics_server_port: 6006
+  nerfstudio_viewer_port: 7007
+  sync_fps: 30.0
+
+# ── Visual Engine defaults ────────────────────────────────────
+visual:
+  method: splatfacto
+  max_num_iterations: 30000
+  sh_degree: 3
+
+  # M01 Glass
+  m01_glass:
+    opacity_lr: 0.05
+    densify_grad_thresh: 0.0002
+
+  # M02 Metal
+  m02_metal:
+    sh_degree: 3
+
+  # M03 Floor
+  m03_floor:
+    specular_exponent: 32.0
+    wetness_factor: 0.45
+    light_direction: [0.0, 1.0, 0.5]
+
+  # M04 Vegetation
+  m04_vegetation:
+    nerf_method: nerfacto
+    splat_method: splatfacto
+    max_num_iterations: 20000
+
+  # M05 Concrete
+  m05_concrete:
+    render_width: 2048
+    render_height: 2048
+    canny_threshold_low: 50.0
+    canny_threshold_high: 150.0
+    min_crack_aspect_ratio: 3.0
+
+# ── Physics Engine defaults ───────────────────────────────────
+physics:
+  gravity: [0.0, 0.0, -9.81]
+  time_step: 0.004167          # 1/240 s
+
+  # M07 Density
+  m07_density:
+    density_kg_m3: 2400.0     # Concrete
+
+  # M08 Friction
+  m08_friction:
+    static_friction: 0.65
+    dynamic_friction: 0.55
+
+  # M09 Stress
+  m09_stress:
+    youngs_modulus_pa: 30.0e9  # Concrete ~30 GPa
+    poisson_ratio: 0.20
+
+  # M10 Temperature
+  m10_temperature:
+    temperature_min_c: 15.0
+    temperature_max_c: 80.0
+
+  # M11 Restitution
+  m11_restitution:
+    restitution: 0.10
+    drop_height_m: 1.0
+    sim_steps: 500
