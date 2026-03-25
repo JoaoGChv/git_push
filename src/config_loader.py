@@ -1,18 +1,3 @@
-"""
-src/config_loader.py
-=====================
-Singleton configuration loader.
-Reads ``configs/dtvf_config.yaml`` once and exposes typed sub-sections
-to all framework modules, eliminating duplicated hardcoded values.
-
-Usage
------
-    from src.config_loader import cfg
-
-    print(cfg.visual.m01_glass.opacity_lr)   # 0.05
-    print(cfg.physics.m08_friction.static_friction)  # 0.65
-"""
-
 from __future__ import annotations
 
 import threading
