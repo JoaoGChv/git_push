@@ -1,12 +1,3 @@
-"""
-tests/test_all_methods.py
-==========================
-Unit / integration tests for all 11 DTVF validation methods.
-
-Run with:
-    pytest tests/ -v --tb=short
-"""
-
 from __future__ import annotations
 
 import json
