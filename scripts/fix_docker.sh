@@ -1,16 +1,3 @@
-#!/usr/bin/env bash
-# =============================================================================
-# scripts/fix_docker.sh
-# Diagnóstico e correção do Docker daemon quando o setup_host.sh falha
-# no passo "systemctl restart docker".
-#
-# Causa raiz mais comum:
-#   O daemon.json foi escrito com "default-runtime": "nvidia" mas o Docker
-#   tentou reiniciar antes do nvidia-container-runtime estar no PATH,
-#   causando "Job for docker.service failed".
-#
-# Uso: sudo bash scripts/fix_docker.sh
-# =============================================================================
 set -euo pipefail
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; CYAN='\033[1;36m'; NC='\033[0m'
