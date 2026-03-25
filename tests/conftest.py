@@ -1,14 +1,3 @@
-"""
-tests/conftest.py
-==================
-Pytest configuration — automatically injects lightweight stubs for
-GPU-dependent packages (pybullet, pxr/USD, torch, nerfstudio, open3d, gsplat)
-when the real packages are not installed.
-
-This allows the full test suite to run in any Python 3.10+ environment
-without a GPU or CUDA installation.
-"""
-
 from __future__ import annotations
 
 import sys
