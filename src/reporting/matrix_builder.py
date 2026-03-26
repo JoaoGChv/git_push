@@ -20,8 +20,7 @@ _PROFILER_JSONL  = _PROCESSED / "logs" / "profiler.jsonl"
 _REPORT_JSON     = _PROCESSED / "validation_report.json"
 _EVAL_OUTPUT     = _PROCESSED / "eval_visual.json"
 _PC_OUTPUT_DIR   = _PROCESSED / "pointcloud"
-_GT_MESH         = _RAW / "replica" / "room_0" / "mesh.ply"
-
+_GT_MESH         = _RAW / "replica" / "room0_mesh.ply"
 
 # ── Modelo de dados ───────────────────────────────────────────────────────────
 @dataclass
@@ -142,11 +141,12 @@ class GeometricMetricsCollector:
                 "--load-config", str(config_yml),
                 "--output-dir",  str(_PC_OUTPUT_DIR),
                 "--num-points",  str(self.num_points),
+		"--normal-method", "open3d",
             ]
             try:
-                subprocess.run(cmd, check=True, capture_output=True)  # noqa: S603
+                subprocess.run(cmd, check=True)  # noqa: S603
             except subprocess.CalledProcessError as exc:
-                console.print(f"[red]ns-export falhou: {exc.stderr.decode()[:200]}")
+                console.print(f"[red]ns-export falhou com código de saída: {exc.returncode}")
                 return GeometricMetrics()
         else:
             console.print(f"[green]Nuvem de pontos já existe → {exported_ply}")
@@ -327,38 +327,52 @@ class MatrixBuilder:
     def build(self) -> list[dict[str, Any]]:
         matrices: list[ComparativeMatrix] = []
 
-        # ── M04 Nerfacto (checkpoint disponível) ─────────────────────────────
-        console.rule("[bold cyan]Matriz — M04 Nerfacto")
+        # ── M01 Glass (OOM) ──────────────────────────────────────────────────
+        m01 = ComparativeMatrix(method="M01_Glass")
+        m01.notes.append("OOM na RTX 4090: Reconstrução de camadas translúcidas causou explosão de Gaussianas.")
+        m01.cost = self._cost_col.collect("M01_Glass")
+        matrices.append(m01)
+
+        # ── M02 Metal (OOM) ──────────────────────────────────────────────────
+        m02 = ComparativeMatrix(method="M02_Metal")
+        m02.notes.append("OOM na RTX 4090: SH=3 (48 coeficientes/gaussiana) saturou os 24GB de VRAM.")
+        m02.cost = self._cost_col.collect("M02_Metal")
+        matrices.append(m02)
+
+        # ── M03 Floor ────────────────────────────────────────────────────────
+        m03 = ComparativeMatrix(method="M03_Floor")
+        m03.notes.append("Shader de pós-processamento 2D. Métricas volumétricas não se aplicam.")
+        m03.cost = self._cost_col.collect("M03_Floor")
+        matrices.append(m03)
+
+        # ── M04 Nerfacto (Sucesso - Extrai Métricas) ─────────────────────────
+        console.rule("[bold cyan]Matriz — Extraindo M04 Nerfacto")
         nerf_cfg = self.nerf_config or self.find_latest_config(
             _PROCESSED / "m04_vegetation" / "m04_nerf"
         )
 
         m04_nerf = ComparativeMatrix(method="M04_Nerfacto")
-
         if nerf_cfg:
             m04_nerf.visual    = self._visual_col.collect(nerf_cfg)
             m04_nerf.geometric = self._geo_col.collect(nerf_cfg)
         else:
-            m04_nerf.notes.append("Config nerfacto não encontrado.")
+            m04_nerf.notes.append("Configuração do nerfacto não encontrada.")
 
-        m04_nerf.cost = self._cost_col.collect("M04_Vegetation", self.splat_ply)
+        m04_nerf.cost = self._cost_col.collect("M04_Vegetation")
         matrices.append(m04_nerf)
 
-        # ── M04 Splatfacto (sem checkpoint — documentar OOM) ─────────────────
-        console.rule("[bold cyan]Matriz — M04 Splatfacto")
+        # ── M04 Splatfacto (OOM) ─────────────────────────────────────────────
         m04_splat = ComparativeMatrix(method="M04_Splatfacto")
-        m04_splat.notes.append(
-            "Treinamento interrompido: OOM na RTX 4090 (24 GB VRAM) "
-            "mesmo com downscale=4. Splatfacto requer ~28-32 GB VRAM "
-            "para room_0 com 1999 frames. "
-            "Resultado: não comparável nesta configuração de hardware."
-        )
-        m04_splat.cost = CostMetrics(
-            splat_count_note=(
-                "Indisponível — ver nota de OOM acima."
-            )
-        )
+        m04_splat.notes.append("Treinamento interrompido: OOM mesmo com downscale=4.")
+        # Como o profiler do M04 mede a rotina toda, pegamos o custo global
+        m04_splat.cost = self._cost_col.collect("M04_Vegetation", self.splat_ply) 
         matrices.append(m04_splat)
+
+        # ── M05 Concrete ─────────────────────────────────────────────────────
+        m05 = ComparativeMatrix(method="M05_Concrete")
+        m05.notes.append("Inspeção estrutural via Visão Computacional Clássica (2D).")
+        m05.cost = self._cost_col.collect("M05_Concrete")
+        matrices.append(m05)
 
         return [m.to_dict() for m in matrices]
 
